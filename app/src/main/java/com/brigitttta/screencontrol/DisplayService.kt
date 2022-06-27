@@ -16,17 +16,19 @@
 
 package com.brigitttta.screencontrol
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
-import android.os.Build
 import android.os.IBinder
 import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationChannelGroupCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import com.blankj.utilcode.util.ScreenUtils
 import com.pedro.rtplibrary.rtsp.RtspDisplay
@@ -38,16 +40,24 @@ import com.pedro.rtsp.utils.ConnectCheckerRtsp
  */
 class DisplayService : Service() {
     companion object {
-        const val DATA = "DATA"
+        private const val DATA = "DATA"
+        private const val URL = "URL"
 
         @JvmStatic
-        fun start(context: AppCompatActivity) {
-            val mediaProjectionManager = context.getSystemService<MediaProjectionManager>()
-            context.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { it: ActivityResult ->
+        fun register(context: AppCompatActivity, url: String): ActivityResultLauncher<Intent> {
+            val registerForActivityResult = context.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 val intent = Intent(context, DisplayService::class.java)
-                intent.putExtra(DATA, it)
+                intent.putExtra(DATA, result)
+                intent.putExtra(URL, url)
                 context.startService(intent)
-            }.launch(mediaProjectionManager?.createScreenCaptureIntent())
+            }
+            return registerForActivityResult
+        }
+
+        @JvmStatic
+        fun start(context: AppCompatActivity, registerForActivityResult: ActivityResultLauncher<Intent>) {
+            val mediaProjectionManager = context.getSystemService<MediaProjectionManager>()
+            registerForActivityResult.launch(mediaProjectionManager?.createScreenCaptureIntent())
         }
 
         @JvmStatic
@@ -58,16 +68,27 @@ class DisplayService : Service() {
 
     private val notificationManager by lazy { getSystemService<NotificationManager>() }
     private val rtspDisplay by lazy { RtspDisplay(baseContext, true, checkerRtsp) }
+    private val groupId = "groupId"
     private val channelId = "channelId"
 
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val result = intent?.getParcelableExtra<ActivityResult>(DATA)
+        val url = intent?.getStringExtra(URL)
         result!!
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(channelId, channelId, NotificationManager.IMPORTANCE_LOW)
-            notificationManager?.createNotificationChannel(channel)
-        }
+
+        val notificationManager = NotificationManagerCompat.from(this)
+        val notificationChannelGroup = NotificationChannelGroupCompat.Builder(groupId)
+                .setName("music group")
+                .setDescription("music group description")
+                .build()
+        notificationManager.createNotificationChannelGroup(notificationChannelGroup)
+        val notificationChannel = NotificationChannelCompat.Builder(channelId, 2)
+                .setName("music channel")
+                .setDescription("music channel description")
+                .setGroup(groupId)
+                .build()
+        notificationManager.createNotificationChannelsCompat(mutableListOf(notificationChannel))
         val notification = NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(R.drawable.ic_baseline_notifications_24)
                 .setSilent(true)
@@ -78,8 +99,8 @@ class DisplayService : Service() {
         rtspDisplay.glInterface?.setForceRender(true)
         rtspDisplay.setIntentResult(result.resultCode, result.data)
         rtspDisplay.prepareVideo(ScreenUtils.getAppScreenWidth(), ScreenUtils.getAppScreenHeight(), 60, 1024 * 1024, 0, ScreenUtils.getScreenDensityDpi())
-        rtspDisplay.prepareAudio()
-        rtspDisplay.startStream("rtsp://192.168.31.210:8554/simple")
+//        rtspDisplay.prepareAudio()
+        rtspDisplay.startStream(url)
         return super.onStartCommand(intent, flags, startId)
     }
 
