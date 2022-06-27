@@ -39,9 +39,8 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".displayexample.DisplayActivity" />
 
-        <service android:name=".displayexample.DisplayService"
+        <service android:name=".DisplayService"
             android:foregroundServiceType="mediaProjection"
             />
     </application>
