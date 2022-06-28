@@ -40,7 +40,7 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread {
                         binding.tvTime.text = LocalTime.now().toString()
                     }
-                    Thread.sleep(10)
+                    Thread.sleep(16)
                 }
             }
         }.start()

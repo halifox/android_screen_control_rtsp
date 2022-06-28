@@ -13,16 +13,19 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.brigitttta.screencontrol.databinding.ActivityVlcVideoBinding
 import org.videolan.libvlc.LibVLC
+import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
 import org.videolan.libvlc.util.VLCVideoLayout
 import java.io.ObjectOutputStream
 import java.net.Socket
 
 class VlcPlayActivity : AppCompatActivity() {
+    private val options = arrayListOf("--file-caching=2000", "-vvv")
 
-    private val mLibVLC by lazy { LibVLC(this, arrayListOf("-vvv", "--rtsp-tcp", "--live-caching=0", "--file-caching=0", "--network-caching=0")) }
+    //    private val options = arrayListOf("-vvv", "--live-caching=0", "--file-caching=0", "--network-caching=0", "--drop-late-frames", "--skip-frames")
+//    private val options = arrayListOf("--file-caching=150", "--network-caching=150", "--clock-jitter=0", "--live-caching=150", "--clock-synchro=0", "-vvv", "--drop-late-frames", "--skip-frames")
+    private val mLibVLC by lazy { LibVLC(this, options) }
     private val mMediaPlayer by lazy { MediaPlayer(mLibVLC) }
-    private var uri = Uri.EMPTY
     private lateinit var binding: ActivityVlcVideoBinding
 
     @SuppressLint("ClickableViewAccessibility")
@@ -31,10 +34,17 @@ class VlcPlayActivity : AppCompatActivity() {
         binding = ActivityVlcVideoBinding.inflate(layoutInflater)
         setContentView(binding.root)
         val uriString = intent.getStringExtra(URL)
-        uri = Uri.parse(uriString)
+        val uri = Uri.parse(uriString)
+        val media = Media(mLibVLC, uri).apply {
+            setHWDecoderEnabled(true, false)
+            addOption(":network-caching=0")
+            addOption(":clock-jitter=0")
+            addOption(":clock-synchro=0")
+        }
         mMediaPlayer.attachViews(binding.videoSurface, null, false, false)
         mMediaPlayer.videoScale = MediaPlayer.ScaleType.SURFACE_BEST_FIT
-        mMediaPlayer.play(uri)
+        mMediaPlayer.media = media
+        mMediaPlayer.play()
         mMediaPlayer.setEventListener {
             Log.d("mMediaPlayer", "Event: ${String.format("0x%x", it.type)}")
             when (it.type) {
@@ -58,7 +68,7 @@ class VlcPlayActivity : AppCompatActivity() {
                             .setTitle("播放出现错误,请检查URL或者网络.")
                             .setPositiveButton("重试") { _, _ ->
                                 mMediaPlayer.stop()
-                                mMediaPlayer.play(uri)
+                                mMediaPlayer.play()
                             }
                             .setNegativeButton("退出") { _, _ ->
                                 finish()
