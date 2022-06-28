@@ -65,7 +65,7 @@ class DisplayBuiltInService : Service() {
         }
     }
 
-    private val rtspDisplay by lazy { RtspServerDisplay(baseContext, true, checkerRtsp, 8080) }
+    private val rtspDisplay by lazy { RtspServerDisplay(baseContext, true, checkerRtsp, 8554) }
     private val groupId = "groupId"
     private val channelId = "channelId"
 
@@ -89,8 +89,9 @@ class DisplayBuiltInService : Service() {
         notificationManager.createNotificationChannelsCompat(mutableListOf(notificationChannel))
         val notification = NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(R.drawable.ic_baseline_notifications_24)
+                .setContentTitle("投屏服务运行中")
                 .setSilent(true)
-                .setOngoing(false)
+                .setOngoing(true)
                 .build()
         startForeground(1, notification)
 

@@ -25,13 +25,14 @@ class VlcPlayActivity : AppCompatActivity() {
         mMediaPlayer.videoScale = MediaPlayer.ScaleType.SURFACE_BEST_FIT
         mMediaPlayer.play(Uri.parse(uriString))
         mMediaPlayer.setEventListener {
-            Log.d("mMediaPlayer", "setEventListener: ${String.format("0x%x", it.type)}")
+            Log.d("mMediaPlayer", "Event: ${String.format("0x%x", it.type)}")
             when (it.type) {
                 MediaPlayer.Event.Opening -> {}
                 MediaPlayer.Event.Buffering -> {}
                 MediaPlayer.Event.Playing -> {}
                 MediaPlayer.Event.Paused -> {}
                 MediaPlayer.Event.Stopped -> {
+                    Toast.makeText(this, "播放已停止", Toast.LENGTH_LONG).show()
                 }
                 MediaPlayer.Event.Vout -> {}
                 MediaPlayer.Event.EndReached -> {

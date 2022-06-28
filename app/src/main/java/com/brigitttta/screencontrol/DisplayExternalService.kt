@@ -43,7 +43,7 @@ class DisplayExternalService : Service() {
         private const val URL = "URL"
 
         @JvmStatic
-        fun register(context: AppCompatActivity, url: ()->String): ActivityResultLauncher<Intent> {
+        fun register(context: AppCompatActivity, url: () -> String): ActivityResultLauncher<Intent> {
             val registerForActivityResult = context.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 val intent = Intent(context, DisplayExternalService::class.java)
                 intent.putExtra(DATA, result)
@@ -89,8 +89,9 @@ class DisplayExternalService : Service() {
         notificationManager.createNotificationChannelsCompat(mutableListOf(notificationChannel))
         val notification = NotificationCompat.Builder(this, channelId)
                 .setSmallIcon(R.drawable.ic_baseline_notifications_24)
+                .setContentTitle("投屏服务运行中")
                 .setSilent(true)
-                .setOngoing(false)
+                .setOngoing(true)
                 .build()
         startForeground(1, notification)
 
