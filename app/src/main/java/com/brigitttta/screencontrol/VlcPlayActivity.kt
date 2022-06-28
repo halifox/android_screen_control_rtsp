@@ -81,21 +81,22 @@ class VlcPlayActivity : AppCompatActivity() {
         }
 
         Thread {
-            val socket = Socket(uri.host, 8555)
-            val outputStream = ObjectOutputStream(socket.getOutputStream())
-            Looper.prepare()
-            val handler = Handler()
-            binding.videoSurface.setOnTouchListener(View.OnTouchListener { v, event ->
-                handler.post {
-                    val model = MotionModel(event, v.width, v.height)
-                    outputStream.writeObject(model)
-                    outputStream.flush()
-                }
-                return@OnTouchListener true
-            })
-            Looper.loop()
+            runCatching {
+                val socket = Socket(uri.host, 8555)
+                val outputStream = ObjectOutputStream(socket.getOutputStream())
+                Looper.prepare()
+                val handler = Handler()
+                binding.videoSurface.setOnTouchListener(View.OnTouchListener { v, event ->
+                    handler.post {
+                        val model = MotionModel(event, v.width, v.height)
+                        outputStream.writeObject(model)
+                        outputStream.flush()
+                    }
+                    return@OnTouchListener true
+                })
+                Looper.loop()
+            }
         }.start()
-
     }
 
 
