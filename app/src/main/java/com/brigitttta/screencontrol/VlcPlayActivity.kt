@@ -36,8 +36,9 @@ class VlcPlayActivity : AppCompatActivity() {
         val uriString = intent.getStringExtra(URL)
         val uri = Uri.parse(uriString)
         val media = Media(mLibVLC, uri).apply {
+            //编码压缩需要时间，到了显示端，解码又需要时间
             setHWDecoderEnabled(true, false)
-            addOption(":network-caching=0")
+            addOption(":network-caching=150")
             addOption(":clock-jitter=0")
             addOption(":clock-synchro=0")
         }
