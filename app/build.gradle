@@ -46,7 +46,10 @@ dependencies {
 
     implementation 'com.blankj:utilcodex:1.31.0'
     implementation 'com.github.pedroSG94:RTSP-Server:1.1.8'
+    //noinspection GradleDependency(不可以更新至2.1.9 有BUG)
     implementation 'com.github.pedroSG94.rtmp-rtsp-stream-client-java:rtplibrary:2.1.8'
     implementation 'org.videolan.android:libvlc-all:3.5.0-eap8'
+
+    implementation 'com.google.code.gson:gson:2.9.0'
 
 }

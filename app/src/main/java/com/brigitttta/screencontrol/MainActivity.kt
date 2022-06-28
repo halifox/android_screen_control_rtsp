@@ -6,6 +6,8 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.brigitttta.screencontrol.databinding.ActivityMainBinding
+import java.io.ObjectInputStream
+import java.net.ServerSocket
 import java.time.LocalTime
 
 class MainActivity : AppCompatActivity() {
@@ -40,6 +42,15 @@ class MainActivity : AppCompatActivity() {
                     }
                     Thread.sleep(10)
                 }
+            }
+        }.start()
+        Thread {
+            val serverSocket = ServerSocket(8555)
+            val socket = serverSocket.accept()
+            val objectInputStream = ObjectInputStream(socket.getInputStream())
+            while (true) {
+                val readObject = objectInputStream.readObject()
+                val motionModel = readObject as? MotionModel
             }
         }.start()
     }

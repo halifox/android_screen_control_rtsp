@@ -1,31 +1,40 @@
 package com.brigitttta.screencontrol
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.brigitttta.screencontrol.databinding.ActivityVlcVideoBinding
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.MediaPlayer
 import org.videolan.libvlc.util.VLCVideoLayout
+import java.io.ObjectOutputStream
+import java.net.Socket
 
 class VlcPlayActivity : AppCompatActivity() {
 
     private val mLibVLC by lazy { LibVLC(this, arrayListOf("-vvv", "--rtsp-tcp", "--live-caching=0", "--file-caching=0", "--network-caching=0")) }
     private val mMediaPlayer by lazy { MediaPlayer(mLibVLC) }
-    private var uriString: String? = null
+    private var uri = Uri.EMPTY
     private lateinit var binding: ActivityVlcVideoBinding
+
+    @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityVlcVideoBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        uriString = intent.getStringExtra(URL)
+        val uriString = intent.getStringExtra(URL)
+        uri = Uri.parse(uriString)
         mMediaPlayer.attachViews(binding.videoSurface, null, false, false)
         mMediaPlayer.videoScale = MediaPlayer.ScaleType.SURFACE_BEST_FIT
-        mMediaPlayer.play(Uri.parse(uriString))
+        mMediaPlayer.play(uri)
         mMediaPlayer.setEventListener {
             Log.d("mMediaPlayer", "Event: ${String.format("0x%x", it.type)}")
             when (it.type) {
@@ -49,7 +58,7 @@ class VlcPlayActivity : AppCompatActivity() {
                             .setTitle("播放出现错误,请检查URL或者网络.")
                             .setPositiveButton("重试") { _, _ ->
                                 mMediaPlayer.stop()
-                                mMediaPlayer.play(Uri.parse(uriString))
+                                mMediaPlayer.play(uri)
                             }
                             .setNegativeButton("退出") { _, _ ->
                                 finish()
@@ -59,6 +68,23 @@ class VlcPlayActivity : AppCompatActivity() {
                 }
             }
         }
+
+        Thread {
+            val socket = Socket(uri.host, 8555)
+            val outputStream = ObjectOutputStream(socket.getOutputStream())
+            Looper.prepare()
+            val handler = Handler()
+            binding.videoSurface.setOnTouchListener(View.OnTouchListener { v, event ->
+                handler.post {
+                    val model = MotionModel(event, v.width, v.height)
+                    outputStream.writeObject(model)
+                    outputStream.flush()
+                }
+                return@OnTouchListener true
+            })
+            Looper.loop()
+        }.start()
+
     }
 
 
