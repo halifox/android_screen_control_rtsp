@@ -22,10 +22,22 @@
         android:layout_height="wrap_content" />
 
     <Button
-        android:id="@+id/btn_push"
+        android:id="@+id/btn_push_external"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="push" />
+        android:text="push external service" />
+
+    <Button
+        android:id="@+id/btn_push_builtin"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="push built-in service" />
+
+    <Button
+        android:id="@+id/btn_push_stop"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="push stop" />
 
     <Button
         android:id="@+id/btn_pull"

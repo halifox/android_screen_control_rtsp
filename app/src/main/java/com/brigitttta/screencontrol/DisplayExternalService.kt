@@ -16,7 +16,6 @@
 
 package com.brigitttta.screencontrol
 
-import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
 import android.media.projection.MediaProjectionManager
@@ -38,17 +37,17 @@ import com.pedro.rtsp.utils.ConnectCheckerRtsp
 /**
  * Basic RTMP/RTSP service streaming implementation with camera2
  */
-class DisplayService : Service() {
+class DisplayExternalService : Service() {
     companion object {
         private const val DATA = "DATA"
         private const val URL = "URL"
 
         @JvmStatic
-        fun register(context: AppCompatActivity, url: String): ActivityResultLauncher<Intent> {
+        fun register(context: AppCompatActivity, url: ()->String): ActivityResultLauncher<Intent> {
             val registerForActivityResult = context.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-                val intent = Intent(context, DisplayService::class.java)
+                val intent = Intent(context, DisplayExternalService::class.java)
                 intent.putExtra(DATA, result)
-                intent.putExtra(URL, url)
+                intent.putExtra(URL, url.invoke())
                 context.startService(intent)
             }
             return registerForActivityResult
@@ -62,11 +61,10 @@ class DisplayService : Service() {
 
         @JvmStatic
         fun stop(context: AppCompatActivity) {
-            context.stopService(Intent(context, DisplayService::class.java))
+            context.stopService(Intent(context, DisplayExternalService::class.java))
         }
     }
 
-    private val notificationManager by lazy { getSystemService<NotificationManager>() }
     private val rtspDisplay by lazy { RtspDisplay(baseContext, true, checkerRtsp) }
     private val groupId = "groupId"
     private val channelId = "channelId"
@@ -79,13 +77,13 @@ class DisplayService : Service() {
 
         val notificationManager = NotificationManagerCompat.from(this)
         val notificationChannelGroup = NotificationChannelGroupCompat.Builder(groupId)
-                .setName("music group")
-                .setDescription("music group description")
+                .setName("录屏")
+                .setDescription("录屏通知组别")
                 .build()
         notificationManager.createNotificationChannelGroup(notificationChannelGroup)
         val notificationChannel = NotificationChannelCompat.Builder(channelId, 2)
-                .setName("music channel")
-                .setDescription("music channel description")
+                .setName("录屏通知渠道")
+                .setDescription("录屏通知渠道")
                 .setGroup(groupId)
                 .build()
         notificationManager.createNotificationChannelsCompat(mutableListOf(notificationChannel))
@@ -99,7 +97,7 @@ class DisplayService : Service() {
         rtspDisplay.glInterface?.setForceRender(true)
         rtspDisplay.setIntentResult(result.resultCode, result.data)
         rtspDisplay.prepareVideo(ScreenUtils.getAppScreenWidth(), ScreenUtils.getAppScreenHeight(), 60, 1024 * 1024, 0, ScreenUtils.getScreenDensityDpi())
-//        rtspDisplay.prepareAudio()
+        rtspDisplay.prepareAudio()
         rtspDisplay.startStream(url)
         return super.onStartCommand(intent, flags, startId)
     }

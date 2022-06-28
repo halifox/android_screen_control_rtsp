@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.widget.addTextChangedListener
 import com.brigitttta.screencontrol.databinding.ActivityMainBinding
 import java.time.LocalTime
 
@@ -18,12 +17,17 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
 
         binding.etUrl.setText("rtsp://192.168.31.210:8554/simple")
-        var activityResultLauncher = DisplayService.register(this, binding.etUrl.text.toString())
-        binding.etUrl.addTextChangedListener {
-            activityResultLauncher = DisplayService.register(this, it.toString())
+        val externalServiceLauncher = DisplayExternalService.register(this) { binding.etUrl.text.toString() }
+        val builtInServiceLauncher = DisplayBuiltInService.register(this) { binding.etUrl.text.toString() }
+        binding.btnPushExternal.setOnClickListener {
+            DisplayExternalService.start(this, externalServiceLauncher)
         }
-        binding.btnPush.setOnClickListener {
-            DisplayService.start(this, activityResultLauncher)
+        binding.btnPushBuiltin.setOnClickListener {
+            DisplayBuiltInService.start(this, builtInServiceLauncher)
+        }
+        binding.btnPushStop.setOnClickListener {
+            DisplayExternalService.stop(this)
+            DisplayBuiltInService.stop(this)
         }
         binding.btnPull.setOnClickListener {
             VlcPlayActivity.start(this, binding.etUrl.text.toString())
@@ -42,6 +46,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        DisplayService.stop(this)
+        DisplayExternalService.stop(this)
+        DisplayBuiltInService.stop(this)
     }
 }

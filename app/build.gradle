@@ -45,6 +45,7 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
 
     implementation 'com.blankj:utilcodex:1.31.0'
+    implementation 'com.github.pedroSG94:RTSP-Server:1.1.8'
     implementation 'com.github.pedroSG94.rtmp-rtsp-stream-client-java:rtplibrary:2.1.8'
     implementation 'org.videolan.android:libvlc-all:3.5.0-eap8'
 
