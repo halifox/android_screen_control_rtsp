@@ -3,6 +3,7 @@ package com.brigitttta.screencontrol
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
+import android.view.InputEvent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.brigitttta.screencontrol.databinding.ActivityMainBinding
@@ -49,8 +50,14 @@ class MainActivity : AppCompatActivity() {
             val socket = serverSocket.accept()
             val objectInputStream = ObjectInputStream(socket.getInputStream())
             while (true) {
-                val readObject = objectInputStream.readObject()
-                val motionModel = readObject as? MotionModel
+                runCatching {
+                    val readObject = objectInputStream.readObject()
+                    val model = readObject as MotionModel
+                    val event = model.toMotionEvent()
+                    injectInputEvent.invoke(inputManager, event, 0)
+                }.onFailure {
+                    it.printStackTrace()
+                }
             }
         }.start()
     }
@@ -60,4 +67,10 @@ class MainActivity : AppCompatActivity() {
         DisplayExternalService.stop(this)
         DisplayBuiltInService.stop(this)
     }
+
+    private val inputManagerClass = Class.forName("android.hardware.input.InputManager")
+    private val inputManagerInstance = inputManagerClass.getDeclaredMethod("getInstance")
+    private val inputManager = inputManagerInstance.invoke(null) as android.hardware.input.InputManager
+    private val injectInputEvent = inputManager.javaClass.getMethod("injectInputEvent", InputEvent::class.java, Int::class.javaPrimitiveType)
+
 }

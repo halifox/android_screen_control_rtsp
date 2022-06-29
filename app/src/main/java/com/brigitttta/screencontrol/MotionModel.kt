@@ -1,59 +1,155 @@
 package com.brigitttta.screencontrol
 
-import android.os.Build
 import android.view.MotionEvent
 import java.io.Serializable
 
-class MotionModel() : Serializable {
-    companion object {
-        private const val serialVersionUID = -1188549698363555384L
+class MotionModel : Serializable {
+
+    private var action = 0
+    private var pointerCount = 0
+    private var buttonState = 0
+    private var metaState = 0
+    private var flags = 0
+    private var edgeFlags = 0
+    private var downTime = 0L
+    private var eventTime = 0L
+    private var deviceId = 0
+    private var source = 0
+    private var xPrecision = 0f
+    private var yPrecision = 0f
+    private var pointerProperties = mutableListOf<PointerProperties>()
+    private var pointerCoords = mutableListOf<PointerCoords>()
+    private var remoteHeight = 0
+    private var remoteWidth = 0
+
+    private fun getPointerProperties(): Array<MotionEvent.PointerProperties> {
+        return pointerProperties.map {
+            it.toMotionEventPointerProperties()
+        }.toTypedArray()
     }
 
-    var action = 0
-    var actionButton = 0
-    var pointerCount = 0
-    var pointerSet = mutableListOf<Pair<Float, Float>>()
-    var buttonState = 0
-    var metaState = 0
-    var flags = 0
-    var edgeFlags = 0
-    var historySize = 0
-    var downTime = 0L
-    var deviceId = 0
-    var source = 0
-    var displayId = 0
-    var id = 0
+    private fun getPointerCoords(): Array<MotionEvent.PointerCoords> {
+        return pointerCoords.map {
+            it.toMotionEventPointerCoords()
+        }.toTypedArray()
+    }
 
-    var remoteHeight = 0
-    var remoteWidth = 0
-
+    constructor()
     constructor(event: MotionEvent, width: Int, height: Int) : this() {
-        updataByMotionEvent(event)
+        fromMotionEvent(event)
         remoteWidth = width
         remoteHeight = height
     }
 
-    fun updataByMotionEvent(event: MotionEvent) {
-        action = event.action
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            actionButton = event.actionButton
-        }
-        pointerCount = event.pointerCount
-        for (index in 0 until pointerCount) {
-            val pointerId = event.getPointerId(index)
-            val x = event.getX(pointerId)
-            val y = event.getY(pointerId)
-            pointerSet.add(index, Pair(x, y))
-        }
-        buttonState = event.buttonState
-        metaState = event.metaState
-        flags = event.flags
-        edgeFlags = event.edgeFlags
-        historySize = event.historySize
+    fun fromMotionEvent(event: MotionEvent) {
         downTime = event.downTime
+        eventTime = event.eventTime
+        action = event.action
+        pointerCount = event.pointerCount
+        repeat(pointerCount) {
+            val properties = MotionEvent.PointerProperties()
+            event.getPointerProperties(it, properties)
+            pointerProperties.add(PointerProperties(properties))
+
+            val coords = MotionEvent.PointerCoords()
+            event.getPointerCoords(it, coords)
+            pointerCoords.add(PointerCoords(coords))
+        }
+        metaState = event.metaState
+        buttonState = event.buttonState
+        xPrecision = event.xPrecision
+        yPrecision = event.yPrecision
         deviceId = event.deviceId
+        edgeFlags = event.edgeFlags
         source = event.source
-//            displayId = event.getDisplayId()
-//            id = event.getId()
+        flags = event.flags
+
     }
+
+
+    fun toMotionEvent(): MotionEvent {
+        return MotionEvent.obtain(
+                downTime,
+                eventTime,
+                action,
+                pointerCount,
+                getPointerProperties(),
+                getPointerCoords(),
+                metaState,
+                buttonState,
+                xPrecision,
+                yPrecision,
+                deviceId,
+                edgeFlags,
+                source,
+                flags,
+        )
+
+    }
+}
+
+class PointerProperties : Serializable {
+    private var id = 0
+    private var toolType = 0
+
+    constructor()
+    constructor(it: MotionEvent.PointerProperties) : this() {
+        fromMotionEventPointerProperties(it)
+    }
+
+    fun toMotionEventPointerProperties(): MotionEvent.PointerProperties {
+        return MotionEvent.PointerProperties().also {
+            it.id = id
+            it.toolType = toolType
+        }
+    }
+
+    fun fromMotionEventPointerProperties(it: MotionEvent.PointerProperties) {
+        id = it.id
+        toolType = it.toolType
+    }
+}
+
+class PointerCoords : Serializable {
+    private var x = 0f
+    private var y = 0f
+    private var pressure = 0f
+    private var size = 0f
+    private var touchMajor = 0f
+    private var touchMinor = 0f
+    private var toolMajor = 0f
+    private var toolMinor = 0f
+    private var orientation = 0f
+
+    constructor()
+    constructor(it: MotionEvent.PointerCoords) : this() {
+        formMotionEventPointerCoords(it)
+    }
+
+    fun toMotionEventPointerCoords(): MotionEvent.PointerCoords {
+        return MotionEvent.PointerCoords().also {
+            it.x = x
+            it.y = y
+            it.pressure = pressure
+            it.size = size
+            it.touchMajor = touchMajor
+            it.touchMinor = touchMinor
+            it.toolMajor = toolMajor
+            it.toolMinor = toolMinor
+            it.orientation = orientation
+        }
+    }
+
+    fun formMotionEventPointerCoords(it: MotionEvent.PointerCoords) {
+        x = it.x
+        y = it.y
+        pressure = it.pressure
+        size = it.size
+        touchMajor = it.touchMajor
+        touchMinor = it.touchMinor
+        toolMajor = it.toolMajor
+        toolMinor = it.toolMinor
+        orientation = it.orientation
+    }
+
 }
