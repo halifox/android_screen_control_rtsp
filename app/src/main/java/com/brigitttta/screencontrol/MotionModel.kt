@@ -86,11 +86,44 @@ class MotionModel : Serializable {
         )
 
     }
+
+    fun scaleByScreen(screenHeight: Int, screenWidth: Int) {
+        val screenRatio = screenWidth * 1f / screenHeight
+        val remoteRatio = remoteWidth * 1f / remoteHeight
+
+        if (remoteRatio > screenRatio) {
+            val scale = screenHeight * 1f / remoteHeight
+            val scaleWidth = remoteWidth * scale
+            val offset = (scaleWidth - screenWidth) * 1f / 2
+            pointerCoords.forEach { coords ->
+                coords.x = coords.x * scale
+                coords.y = coords.y * scale
+                if (coords.x < offset || coords.x > scaleWidth - offset) {
+                    coords.x = 0f
+                } else {
+                    coords.x = coords.x - offset
+                }
+            }
+        } else {
+            val scale = screenWidth * 1f / remoteWidth
+            val scaleHeight = remoteHeight * scale
+            val offset = (scaleHeight - screenHeight) * 1f / 2
+            pointerCoords.forEach { coords ->
+                coords.x = coords.x * scale
+                coords.y = coords.y * scale
+                if (coords.y < offset || coords.y > scaleHeight - offset) {
+                    coords.y = 0f
+                } else {
+                    coords.y = coords.y - offset
+                }
+            }
+        }
+    }
 }
 
 class PointerProperties : Serializable {
-    private var id = 0
-    private var toolType = 0
+    var id = 0
+    var toolType = 0
 
     constructor()
     constructor(it: MotionEvent.PointerProperties) : this() {
@@ -111,15 +144,15 @@ class PointerProperties : Serializable {
 }
 
 class PointerCoords : Serializable {
-    private var x = 0f
-    private var y = 0f
-    private var pressure = 0f
-    private var size = 0f
-    private var touchMajor = 0f
-    private var touchMinor = 0f
-    private var toolMajor = 0f
-    private var toolMinor = 0f
-    private var orientation = 0f
+    var x = 0f
+    var y = 0f
+    var pressure = 0f
+    var size = 0f
+    var touchMajor = 0f
+    var touchMinor = 0f
+    var toolMajor = 0f
+    var toolMinor = 0f
+    var orientation = 0f
 
     constructor()
     constructor(it: MotionEvent.PointerCoords) : this() {
