@@ -3,13 +3,9 @@ package com.brigitttta.screencontrol
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
-import android.view.InputEvent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.blankj.utilcode.util.ScreenUtils
 import com.brigitttta.screencontrol.databinding.ActivityMainBinding
-import java.io.ObjectInputStream
-import java.net.ServerSocket
 import java.time.LocalTime
 
 class MainActivity : AppCompatActivity() {
@@ -46,24 +42,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }.start()
-        Thread {
-            val serverSocket = ServerSocket(8555)
-            val socket = serverSocket.accept()
-            val objectInputStream = ObjectInputStream(socket.getInputStream())
-            val screenHeight = ScreenUtils.getAppScreenHeight()
-            val screenWidth = ScreenUtils.getAppScreenWidth()
-            while (true) {
-                runCatching {
-                    val readObject = objectInputStream.readObject()
-                    val model = readObject as MotionModel
-                    model.scaleByScreen(screenHeight, screenWidth)
-                    val event = model.toMotionEvent()
-                    injectInputEvent.invoke(inputManager, event, 0)
-                }.onFailure {
-                    it.printStackTrace()
-                }
-            }
-        }.start()
     }
 
     override fun onDestroy() {
@@ -71,10 +49,4 @@ class MainActivity : AppCompatActivity() {
         DisplayExternalService.stop(this)
         DisplayBuiltInService.stop(this)
     }
-
-    private val inputManagerClass = Class.forName("android.hardware.input.InputManager")
-    private val inputManagerInstance = inputManagerClass.getDeclaredMethod("getInstance")
-    private val inputManager = inputManagerInstance.invoke(null) as android.hardware.input.InputManager
-    private val injectInputEvent = inputManager.javaClass.getMethod("injectInputEvent", InputEvent::class.java, Int::class.javaPrimitiveType)
-
 }

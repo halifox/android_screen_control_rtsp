@@ -5,10 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
-import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.brigitttta.screencontrol.databinding.ActivityVlcVideoBinding
@@ -16,8 +13,6 @@ import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
 import org.videolan.libvlc.util.VLCVideoLayout
-import java.io.ObjectOutputStream
-import java.net.Socket
 
 class VlcPlayActivity : AppCompatActivity() {
     //rtsp延迟优化
@@ -79,24 +74,6 @@ class VlcPlayActivity : AppCompatActivity() {
                 }
             }
         }
-
-        Thread {
-            runCatching {
-                val socket = Socket(uri.host, 8555)
-                val outputStream = ObjectOutputStream(socket.getOutputStream())
-                Looper.prepare()
-                val handler = Handler()
-                binding.videoSurface.setOnTouchListener(View.OnTouchListener { v, event ->
-                    handler.post {
-                        val model = MotionModel(event, v.width, v.height)
-                        outputStream.writeObject(model)
-                        outputStream.flush()
-                    }
-                    return@OnTouchListener true
-                })
-                Looper.loop()
-            }
-        }.start()
     }
 
 
