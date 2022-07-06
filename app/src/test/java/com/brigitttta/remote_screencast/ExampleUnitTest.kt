@@ -1,4 +1,4 @@
-package com.brigitttta.screencontrol
+package com.brigitttta.remote_screencast
 
 import org.junit.Test
 

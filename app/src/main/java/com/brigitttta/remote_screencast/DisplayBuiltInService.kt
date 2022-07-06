@@ -1,4 +1,4 @@
-package com.brigitttta.screencontrol
+package com.brigitttta.remote_screencast
 
 import android.app.Service
 import android.content.Intent
@@ -14,13 +14,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import com.blankj.utilcode.util.ScreenUtils
-import com.pedro.rtplibrary.rtsp.RtspDisplay
-import com.pedro.rtsp.rtsp.Protocol
 import com.pedro.rtsp.utils.ConnectCheckerRtsp
+import com.pedro.rtspserver.RtspServerDisplay
 
 
-////需要外部rtsp服务器推送数据
-class DisplayExternalService : Service() {
+//无需外部rtsp服务器推送数据
+//拉流端URI: rtsp://{推流端ip}:8554/
+class DisplayBuiltInService : Service() {
     companion object {
         private const val DATA = "DATA"
         private const val URL = "URL"
@@ -28,7 +28,7 @@ class DisplayExternalService : Service() {
         @JvmStatic
         fun register(context: AppCompatActivity, url: () -> String): ActivityResultLauncher<Intent> {
             val registerForActivityResult = context.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-                val intent = Intent(context, DisplayExternalService::class.java)
+                val intent = Intent(context, DisplayBuiltInService::class.java)
                 intent.putExtra(DATA, result)
                 intent.putExtra(URL, url.invoke())
                 context.startService(intent)
@@ -44,11 +44,11 @@ class DisplayExternalService : Service() {
 
         @JvmStatic
         fun stop(context: AppCompatActivity) {
-            context.stopService(Intent(context, DisplayExternalService::class.java))
+            context.stopService(Intent(context, DisplayBuiltInService::class.java))
         }
     }
 
-    private val rtspDisplay by lazy { RtspDisplay(baseContext, true, checkerRtsp) }
+    private val rtspDisplay by lazy { RtspServerDisplay(baseContext, true, checkerRtsp, 8554) }
     private val groupId = "groupId"
     private val channelId = "channelId"
 
@@ -80,12 +80,10 @@ class DisplayExternalService : Service() {
 
         rtspDisplay.glInterface?.setForceRender(true)
         rtspDisplay.setIntentResult(result.resultCode, result.data)
-        rtspDisplay.prepareVideo(ScreenUtils.getAppScreenWidth(), ScreenUtils.getAppScreenHeight(), 30, 1 * 1024 * 1024, 0, ScreenUtils.getScreenDensityDpi())
+        rtspDisplay.prepareVideo(ScreenUtils.getAppScreenWidth(), ScreenUtils.getAppScreenHeight(), 60, 2 * 1024 * 1024, 0, ScreenUtils.getScreenDensityDpi())
         rtspDisplay.prepareAudio()
-        rtspDisplay.setProtocol(Protocol.UDP)//
         rtspDisplay.setLogs(false)
-        rtspDisplay.setReTries(3)//
-        rtspDisplay.startStream(url)
+        rtspDisplay.startStream()
         return super.onStartCommand(intent, flags, startId)
     }
 

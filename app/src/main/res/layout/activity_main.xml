@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:gravity="center"
     android:orientation="vertical"
-    tools:context="com.brigitttta.screencontrol.MainActivity">
+    tools:context="com.brigitttta.remote_screencast.MainActivity">
 
     <TextView
         android:id="@+id/tv_time"

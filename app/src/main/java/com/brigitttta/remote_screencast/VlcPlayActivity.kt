@@ -1,4 +1,4 @@
-package com.brigitttta.screencontrol
+package com.brigitttta.remote_screencast
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -8,7 +8,7 @@ import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.brigitttta.screencontrol.databinding.ActivityVlcVideoBinding
+import com.brigitttta.remote_screencast.databinding.ActivityVlcVideoBinding
 import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer

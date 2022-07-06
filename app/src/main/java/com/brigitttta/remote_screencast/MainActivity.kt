@@ -1,11 +1,11 @@
-package com.brigitttta.screencontrol
+package com.brigitttta.remote_screencast
 
 import android.Manifest
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.brigitttta.screencontrol.databinding.ActivityMainBinding
+import com.brigitttta.remote_screencast.databinding.ActivityMainBinding
 import java.time.LocalTime
 
 class MainActivity : AppCompatActivity() {
