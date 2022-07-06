@@ -19,9 +19,7 @@ import com.pedro.rtsp.rtsp.Protocol
 import com.pedro.rtsp.utils.ConnectCheckerRtsp
 
 
-/**
- * Basic RTMP/RTSP service streaming implementation with camera2
- */
+////需要外部rtsp服务器推送数据
 class DisplayExternalService : Service() {
     companion object {
         private const val DATA = "DATA"

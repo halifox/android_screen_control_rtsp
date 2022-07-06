@@ -20,10 +20,11 @@ import java.io.ObjectOutputStream
 import java.net.Socket
 
 class VlcPlayActivity : AppCompatActivity() {
+    //rtsp延迟优化
     private val options = arrayListOf("--file-caching=2000", "-vvv")
 
     //    private val options = arrayListOf("-vvv", "--live-caching=0", "--file-caching=0", "--network-caching=0", "--drop-late-frames", "--skip-frames")
-//    private val options = arrayListOf("--file-caching=150", "--network-caching=150", "--clock-jitter=0", "--live-caching=150", "--clock-synchro=0", "-vvv", "--drop-late-frames", "--skip-frames")
+    //    private val options = arrayListOf("--file-caching=150", "--network-caching=150", "--clock-jitter=0", "--live-caching=150", "--clock-synchro=0", "-vvv", "--drop-late-frames", "--skip-frames")
     private val mLibVLC by lazy { LibVLC(this, options) }
     private val mMediaPlayer by lazy { MediaPlayer(mLibVLC) }
     private lateinit var binding: ActivityVlcVideoBinding
@@ -36,7 +37,6 @@ class VlcPlayActivity : AppCompatActivity() {
         val uriString = intent.getStringExtra(URL)
         val uri = Uri.parse(uriString)
         val media = Media(mLibVLC, uri).apply {
-            //编码压缩需要时间，到了显示端，解码又需要时间
             setHWDecoderEnabled(true, false)
             addOption(":network-caching=150")
             addOption(":clock-jitter=0")

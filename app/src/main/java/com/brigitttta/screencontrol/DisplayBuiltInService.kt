@@ -18,9 +18,8 @@ import com.pedro.rtsp.utils.ConnectCheckerRtsp
 import com.pedro.rtspserver.RtspServerDisplay
 
 
-/**
- * Basic RTMP/RTSP service streaming implementation with camera2
- */
+//无需外部rtsp服务器推送数据
+//拉流端URI: rtsp://{推流端ip}:8554/
 class DisplayBuiltInService : Service() {
     companion object {
         private const val DATA = "DATA"
